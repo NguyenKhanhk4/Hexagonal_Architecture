@@ -5,10 +5,14 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-import { MongoSubmissionRepository } from "./adapters/driven/persistence/MongoSubmissionRepository.js";
-import { GradingService } from "./core/application/services/GradingService.js";
-import { SubmissionController } from "./adapters/driving/web/SubmissionController.js";
-import { log } from "console";
+import { MongoBookingRepository } from "./adapters/driven/persistence/MongoBookingRepository.js";
+import { MongoRoomRepository } from "./adapters/driven/persistence/MongoRoomRepository.js";
+
+import { BookingService } from "./core/application/services/BookingService.js";
+import { RoomService } from "./core/application/services/RoomService.js";
+
+import { BookingController } from "./adapters/driving/web/BookingController.js";
+import { RoomController } from "./adapters/driving/web/RoomController.js";
 
 const app = express();
 
@@ -23,42 +27,49 @@ async function bootstrap() {
 
     if (!MONGO_URI) {
       console.error("Loi cau hinh: khong tim thay bien 'MONGO_URI'");
-      console.error("Vui long tao env va them MONGO_URI");
+      console.error("Vui long tao .env va them MONGO_URI");
       process.exit(1);
     }
 
     await mongoose.connect(MONGO_URI);
     console.log("Da ket noi MongoDB thanh cong");
 
-    // lap rap cac tang lai voi nhau
+    const bookingRepo = new MongoBookingRepository();
+    const roomRepo = new MongoRoomRepository();
 
-    // tang 1: Repository(Driven Adapter - co so du lieu)
-    const submissionRepo = new MongoSubmissionRepository();
+    const bookingService = new BookingService(bookingRepo, roomRepo);
+    const roomService = new RoomService(roomRepo);
 
-    // tang 2: service (application core - logic nghiep vu)
-    // service can Repository de lam viec
-    const gradingService = new GradingService(submissionRepo);
+    const bookingController = new BookingController(bookingService);
+    const roomController = new RoomController(roomService);
 
-    //tang 3: Controller(Driving Adapter - API web)
-    // controller can service de xu ly yeu cau
-    const submissionController = new SubmissionController(gradingService);
+    app.post("/api/rooms", roomController.addRoom);
+    app.get("/api/rooms", roomController.getAllRooms);
+    app.get("/api/rooms/available", roomController.getAvailableRooms);
+    app.get("/api/rooms/:roomNumber", roomController.getRoomByNumber);
 
-    // khi user goi POST /api/submission --> chay ham submit cua controller
-    app.post("/api/submissions", submissionController.submit);
+    app.post("/api/bookings", bookingController.createBooking);
+    app.get("/api/bookings", bookingController.getAllBookings);
+    app.patch("/api/bookings/:id/confirm", bookingController.confirmBooking);
+    app.patch("/api/bookings/:id/checkin", bookingController.checkIn);
+    app.patch("/api/bookings/:id/checkout", bookingController.checkOut);
+    app.patch("/api/bookings/:id/cancel", bookingController.cancelBooking);
 
-    // mo cong lang nghe
     app.listen(PORT, () => {
       console.log(
         `--------------------------------------------------------------------------`,
       );
-      console.log(`Server dang chay tai: http://localhost:${PORT}`);
-      console.log(`API endpoint: PORT http://localhost:${PORT}/api/submission`);
+      console.log(
+        `  Hotel Booking Server dang chay tai: http://localhost:${PORT}`,
+      );
+      console.log(`  API Rooms:    http://localhost:${PORT}/api/rooms`);
+      console.log(`  API Bookings: http://localhost:${PORT}/api/bookings`);
       console.log(
         `--------------------------------------------------------------------------`,
       );
     });
   } catch (error) {
-    console.error("khong the khoi dong server:", error);
+    console.error("Khong the khoi dong server:", error);
     process.exit(1);
   }
 }
