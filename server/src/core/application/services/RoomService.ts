@@ -16,8 +16,6 @@ export class RoomService implements IRoomUseCase {
     pricePerNight: number,
     description?: string,
   ): Promise<Room> {
-    console.log(`[RoomService] Dang them phong ${roomNumber}...`);
-
     const existingRoom = await this.roomRepo.findByRoomNumber(roomNumber);
     if (existingRoom) {
       throw new Error(`Phong ${roomNumber} da ton tai trong he thong`);
@@ -32,10 +30,6 @@ export class RoomService implements IRoomUseCase {
     });
 
     await this.roomRepo.save(room);
-
-    console.log(
-      `[RoomService] Da them phong ${roomNumber} thanh cong (${type} - ${pricePerNight} VND/dem)`,
-    );
 
     return room;
   }

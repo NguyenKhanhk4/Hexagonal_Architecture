@@ -32,7 +32,6 @@ async function bootstrap() {
     }
 
     await mongoose.connect(MONGO_URI);
-    console.log("Da ket noi MongoDB thanh cong");
 
     const bookingRepo = new MongoBookingRepository();
     const roomRepo = new MongoRoomRepository();
@@ -55,19 +54,7 @@ async function bootstrap() {
     app.patch("/api/bookings/:id/checkout", bookingController.checkOut);
     app.patch("/api/bookings/:id/cancel", bookingController.cancelBooking);
 
-    app.listen(PORT, () => {
-      console.log(
-        `--------------------------------------------------------------------------`,
-      );
-      console.log(
-        `  Hotel Booking Server dang chay tai: http://localhost:${PORT}`,
-      );
-      console.log(`  API Rooms:    http://localhost:${PORT}/api/rooms`);
-      console.log(`  API Bookings: http://localhost:${PORT}/api/bookings`);
-      console.log(
-        `--------------------------------------------------------------------------`,
-      );
-    });
+    app.listen(PORT);
   } catch (error) {
     console.error("Khong the khoi dong server:", error);
     process.exit(1);

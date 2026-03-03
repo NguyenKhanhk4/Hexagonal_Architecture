@@ -21,10 +21,6 @@ export class BookingService implements IBookingUseCase {
     checkOutDate: Date,
     numberOfGuests: number,
   ): Promise<Booking> {
-    console.log(
-      `[BookingService] Dang xu ly dat phong ${roomNumber} cho khach: ${guestName}...`,
-    );
-
     const room = await this.roomRepo.findByRoomNumber(roomNumber);
     if (!room) {
       throw new Error(`Phong ${roomNumber} khong ton tai`);
@@ -58,16 +54,10 @@ export class BookingService implements IBookingUseCase {
 
     await this.bookingRepo.save(booking);
 
-    console.log(
-      `[BookingService] Dat phong thanh cong! Tong tien: ${booking.totalPrice} VND`,
-    );
-
     return booking;
   }
 
   public async confirmBooking(bookingId: string): Promise<Booking> {
-    console.log(`[BookingService] Dang xac nhan booking: ${bookingId}...`);
-
     const booking = await this.bookingRepo.findById(bookingId);
     if (!booking) {
       throw new Error(`Khong tim thay booking: ${bookingId}`);
@@ -77,13 +67,10 @@ export class BookingService implements IBookingUseCase {
 
     await this.bookingRepo.save(booking);
 
-    console.log(`[BookingService] Booking ${bookingId} da duoc xac nhan`);
     return booking;
   }
 
   public async checkInBooking(bookingId: string): Promise<Booking> {
-    console.log(`[BookingService] Dang check-in booking: ${bookingId}...`);
-
     const booking = await this.bookingRepo.findById(bookingId);
     if (!booking) {
       throw new Error(`Khong tim thay booking: ${bookingId}`);
@@ -99,15 +86,10 @@ export class BookingService implements IBookingUseCase {
 
     await this.bookingRepo.save(booking);
 
-    console.log(
-      `[BookingService] Khach ${booking.guestName} da check-in phong ${booking.roomNumber}`,
-    );
     return booking;
   }
 
   public async checkOutBooking(bookingId: string): Promise<Booking> {
-    console.log(`[BookingService] Dang check-out booking: ${bookingId}...`);
-
     const booking = await this.bookingRepo.findById(bookingId);
     if (!booking) {
       throw new Error(`Khong tim thay booking: ${bookingId}`);
@@ -123,15 +105,10 @@ export class BookingService implements IBookingUseCase {
 
     await this.bookingRepo.save(booking);
 
-    console.log(
-      `[BookingService] Khach ${booking.guestName} da check-out phong ${booking.roomNumber}`,
-    );
     return booking;
   }
 
   public async cancelBooking(bookingId: string): Promise<Booking> {
-    console.log(`[BookingService] Dang huy booking: ${bookingId}...`);
-
     const booking = await this.bookingRepo.findById(bookingId);
     if (!booking) {
       throw new Error(`Khong tim thay booking: ${bookingId}`);
@@ -147,7 +124,6 @@ export class BookingService implements IBookingUseCase {
 
     await this.bookingRepo.save(booking);
 
-    console.log(`[BookingService] Booking ${bookingId} da bi huy`);
     return booking;
   }
 
